@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OptiLink FSO-650 // Optical Transceiver Workbench</title>
+<style>
+  :root {
+    --bg: #101011;
+    --surface: #161618;
+    --surface-2: #1C1C1F;
+    --border: #2B2B30;
+    --border-strong: #3E3E45;
+    --text: #ECECEF;
+    --text-muted: #8E8E96;
+    --text-dim: #5E5E66;
+    --laser: #E12D39;
+    --laser-muted: #5C1A1F;
+    --ok: #2EAD6B;
+    --warn: #D99B26;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  [data-theme="ceramic"] {
+    --bg: #EFECE6;
+    --surface: #F7F5F0;
+    --surface-2: #E6E2DA;
+    --border: #CFCAC0;
+    --border-strong: #ABA59A;
+    --text: #18181A;
+    --text-muted: #5C5953;
+    --text-dim: #8C8880;
+    --laser: #C81E2B;
+    --laser-muted: #EED4D6;
+    --ok: #1E7E4C;
+    --warn: #B27A14;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    max-width: 1440px;
+    margin: 0 auto;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+
+  /* Top Instrument Bar */
+  .topbar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: stretch;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .brand-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border-right: 1px solid var(--border);
+  }
+
+  .laser-pip {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--laser);
+  }
+
+  .brand-title {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .brand-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .controls-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 14px;
+    border-right: 1px solid var(--border);
+  }
+
+  .status-cell {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 16px;
+  }
+
+  /* Segmented Control */
+  .seg-group {
+    display: inline-flex;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 6px 12px;
+    cursor: pointer;
+    text-transform: uppercase;
+    border-right: 1px solid var(--border);
+  }
+
+  .seg-btn:last-child {
+    border-right: none;
+  }
+
+  .seg-btn.active {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  /* Buttons & Selects */
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--text);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--laser);
+    border-color: var(--laser);
+    color: #FFFFFF;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #C6222E;
+    border-color: #C6222E;
+  }
+
+  .btn-active-sim {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+
+  .btn-block-active {
+    background: var(--laser);
+    border-color: var(--laser);
+    color: #FFFFFF;
+  }
+
+  .select-ctrl {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+
+  /* Status Badge */
+  .link-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 5px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .link-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-dim);
+  }
+
+  .link-badge.locked {
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+
+  .link-badge.locked .link-dot {
+    background: var(--ok);
+  }
+
+  .link-badge.blocked {
+    border-color: var(--laser);
+    color: var(--laser);
+    background: var(--laser-muted);
+  }
+
+  .link-badge.blocked .link-dot {
+    background: var(--laser);
+  }
+
+  .link-badge.calibrating {
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+
+  .link-badge.calibrating .link-dot {
+    background: var(--warn);
+  }
+
+
+  /* Telemetry Strip */
+  .telemetry-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(140px, 1fr)) 2fr;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .telem-cell {
+    padding: 8px 14px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .telem-cell:last-child {
+    border-right: none;
+  }
+
+  .telem-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .telem-val {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* 20-Segment Carrier Signal Meter */
+  .carrier-meter {
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    gap: 3px;
+    height: 12px;
+    margin-top: 3px;
+  }
+
+  .meter-seg {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 1px;
+  }
+
+  .meter-seg.on-ok {
+    background: var(--ok);
+    border-color: var(--ok);
+  }
+
+  .meter-seg.on-warn {
+    background: var(--warn);
+    border-color: var(--warn);
+  }
+
+  .meter-seg.on-laser {
+    background: var(--laser);
+    border-color: var(--laser);
+  }
+
+  /* Alert Banner */
+  .alert-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px;
+    background: var(--laser);
+    color: #FFFFFF;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .alert-banner.visible {
+    display: flex;
+  }
+
+  /* Tab Bar */
+  .tab-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0 18px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+  }
+
+  .tab-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 12px 18px;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    color: var(--text);
+    border-bottom-color: var(--laser);
+  }
+
+  .sim-bar {
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sim-bar.visible {
+    display: flex;
+  }
+
+  /* Workspace Grid */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.35fr 0.65fr;
+  }
+
+  .workspace.dual-sim {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pane {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    min-width: 0;
+  }
+
+  .pane:last-child {
+    border-right: none;
+  }
+
+  .pane-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .pane-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .panel-section {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+
+  .panel-section.active {
+    display: flex;
+  }
+
+  label.field-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  textarea.code-input, .rx-text-box {
+    width: 100%;
+    min-height: 120px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 12px;
+    resize: vertical;
+  }
+
+  textarea.code-input:focus {
+    outline: none;
+    border-color: var(--laser);
+  }
+
+  .rx-text-box {
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-y: auto;
+    min-height: 140px;
+  }
+
+  .action-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Millimeter Scale Progress Bar */
+  .progress-block {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .mm-track {
+    position: relative;
+    height: 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .mm-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--laser);
+    transition: width 0.08s linear;
+  }
+
+  .mm-ticks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0px,
+      transparent 9px,
+      rgba(255, 255, 255, 0.16) 9px,
+      rgba(255, 255, 255, 0.16) 10px
+    );
+  }
+
+  [data-theme="ceramic"] .mm-ticks {
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0px,
+      transparent 9px,
+      rgba(0, 0, 0, 0.16) 9px,
+      rgba(0, 0, 0, 0.16) 10px
+    );
+  }
+
+  /* Oscilloscope Canvas */
+  .scope-frame {
+    position: relative;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    background: var(--bg);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .scope-frame canvas {
+    display: block;
+    width: 100%;
+    height: 140px;
+  }
+
+  .scope-tag {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  /* Image Viewport with Corner Crosshairs */
+  .img-stage-wrap {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .viewport-box {
+    position: relative;
+    width: 224px;
+    height: 224px;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .viewport-box canvas {
+    width: 192px;
+    height: 192px;
+    image-rendering: pixelated;
+    border: 1px solid var(--border);
+    background: #09090A;
+  }
+
+  .xhair {
+    position: absolute;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1;
+    user-select: none;
+  }
+  .xhair.tl { top: 3px; left: 5px; }
+  .xhair.tr { top: 3px; right: 5px; }
+  .xhair.bl { bottom: 3px; left: 5px; }
+  .xhair.br { bottom: 3px; right: 5px; }
+
+  .img-specs {
+    flex: 1;
+    min-width: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .spec-table td {
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .spec-table td:first-child {
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: 10px;
+  }
+
+  .spec-table td:last-child {
+    text-align: right;
+    font-weight: 600;
+  }
+
+  /* Hex / Binary Packet Inspector */
+  .inspector-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border);
+    min-height: 200px;
+  }
+
+  .inspector-log {
+    flex: 1;
+    background: var(--bg);
+    padding: 12px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.55;
+    overflow-y: auto;
+    max-height: 360px;
+    color: var(--text-muted);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .log-tx { color: var(--text); }
+  .log-rx { color: var(--ok); }
+  .log-err { color: var(--laser); }
+  .log-sys { color: var(--text-muted); }
+
+  /* Footer */
+  .footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 960px) {
+    .topbar { grid-template-columns: 1fr; }
+    .brand-cell, .controls-strip { border-right: none; border-bottom: 1px solid var(--border); }
+    .telemetry-bar { grid-template-columns: 1fr 1fr; }
+    .workspace, .workspace.dual-sim { grid-template-columns: 1fr; }
+    .pane { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- TOP INSTRUMENT HEADER -->
+  <header class="topbar">
+    <div class="brand-cell">
+      <span class="laser-pip" id="laserPip"></span>
+      <div>
+        <div class="brand-title">OptiLink FSO-650</div>
+        <div class="brand-sub">650nm Optical Transceiver // Zero-RF</div>
+      </div>
+    </div>
+
+    <div class="controls-strip">
+      <div class="seg-group" id="modeSwitcher">
+        <button class="seg-btn active" data-mode="TX">Transmitter Mode</button>
+        <button class="seg-btn" data-mode="RX">Receiver Mode</button>
+      </div>
+
+      <button class="btn" id="btnConnect">Connect Arduino (USB)</button>
+      <button class="btn hidden" id="btnRecal" title="Block beam for 2s and re-calibrate RX A0 threshold">Re-Calibrate RX</button>
+
+      <select class="select-ctrl" id="baudSelect" title="Optical Link Baud Rate">
+        <option value="100" selected>OPTICAL: 100 BPS (10ms AO VERIFIED)</option>
+        <option value="200">OPTICAL: 200 BPS (5ms FAST)</option>
+        <option value="1200">OPTICAL: 1200 BPS (LDR)</option>
+        <option value="2400">OPTICAL: 2400 BPS</option>
+        <option value="9600">OPTICAL: 9600 BPS (PHOTODIODE)</option>
+      </select>
+
+      <button class="btn" id="btnSim">Simulate Local Test</button>
+      <button class="btn" id="btnTheme">Theme: Graphite</button>
+    </div>
+
+    <div class="status-cell">
+      <div class="link-badge" id="linkBadge">
+        <span class="link-dot"></span>
+        <span id="linkBadgeText">IDLE / UNLINKED</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- BEAM OBSTRUCTION WATCHDOG BANNER -->
+  <div class="alert-banner" id="alertBanner">
+    <span id="alertBannerText">BEAM INTERRUPTED — SIGNAL LOST (OPTICAL PATH OBSTRUCTED)</span>
+    <span id="alertBannerCode">ERR_NO_CARRIER</span>
+  </div>
+
+  <!-- TELEMETRY STRIP -->
+  <section class="telemetry-bar">
+    <div class="telem-cell">
+      <span class="telem-label">USB Serial Port</span>
+      <span class="telem-val" id="telPort">DISCONNECTED (9600N1)</span>
+    </div>
+    <div class="telem-cell">
+      <span class="telem-label">Packet Integrity</span>
+      <span class="telem-val" id="telIntegrity">--</span>
+    </div>
+    <div class="telem-cell">
+      <span class="telem-label">Frame Counters (TX / RX)</span>
+      <span class="telem-val" id="telFrames">0 / 0</span>
+    </div>
+    <div class="telem-cell">
+      <span class="telem-label">Protocol Framing</span>
+      <span class="telem-val">OOK-UART + XOR8</span>
+    </div>
+    <div class="telem-cell">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="telem-label">650nm Carrier Signal Meter</span>
+        <span class="telem-label" id="meterDbm">0% LOCK</span>
+      </div>
+      <div class="carrier-meter" id="carrierMeter"></div>
+    </div>
+  </section>
+
+  <!-- MEDIA TABS & SIM CONTROLS -->
+  <nav class="tab-bar">
+    <div class="tabs" id="mediaTabs">
+      <button class="tab-btn active" data-tab="text">01 / Text Stream</button>
+      <button class="tab-btn" data-tab="audio">02 / Voice Audio</button>
+      <button class="tab-btn" data-tab="image">03 / Grayscale Image</button>
+    </div>
+
+    <div class="sim-bar" id="simControls">
+      <span class="telem-label" style="color:var(--text);">LOCAL SIM ACTIVE</span>
+      <button class="btn" id="btnBlockBeam">Block Laser Beam</button>
+    </div>
+  </nav>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace" id="workspace">
+
+    <!-- TRANSMITTER PANE -->
+    <section class="pane" id="txPane">
+      <div class="pane-header">
+        <span>TX // Optical Modulator</span>
+        <span id="txStateTag" style="color:var(--text-muted);">STANDBY</span>
+      </div>
+
+      <div class="pane-body">
+        <!-- TX TEXT -->
+        <div class="panel-section active" data-tx-panel="text">
+          <div>
+            <label class="field-label" for="txTextInput">Message Payload (ASCII / UTF-8)</label>
+            <textarea class="code-input" id="txTextInput" placeholder="Enter message to transmit via 650nm laser beam..."></textarea>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" id="btnSendText">Transmit Text Frame</button>
+            <button class="btn" id="btnQuickMsg">Load Demo Payload</button>
+            <button class="btn" id="btnClearTxText">Clear</button>
+          </div>
+        </div>
+
+        <!-- TX AUDIO -->
+        <div class="panel-section" data-tx-panel="audio">
+          <div class="scope-frame">
+            <span class="scope-tag">TX AUDIO SCOPE // 1600 HZ 4-BIT PCM</span>
+            <canvas id="txAudioCanvas" width="640" height="140"></canvas>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" id="btnRecordAudio">Record 3s Voice Note</button>
+            <button class="btn" id="btnTestChirp">Generate Test Chirp</button>
+            <button class="btn" id="btnPlayTxAudio" disabled>Preview TX Clip</button>
+            <button class="btn btn-primary" id="btnSendAudio" disabled>Transmit Audio Frame</button>
+          </div>
+          <div class="telem-label" id="txAudioMeta">NO AUDIO BUFFER CAPTURED. MAX 3.0S (4800 SAMPLES / 2400 BYTES HEX).</div>
+        </div>
+
+        <!-- TX IMAGE -->
+        <div class="panel-section" data-tx-panel="image">
+          <div class="img-stage-wrap">
+            <div class="viewport-box">
+              <span class="xhair tl">+</span><span class="xhair tr">+</span>
+              <span class="xhair bl">+</span><span class="xhair br">+</span>
+              <canvas id="txImgCanvas" width="32" height="32"></canvas>
+            </div>
+            <div class="img-specs">
+              <div class="action-row">
+                <input type="file" id="imgFileInput" accept="image/*" style="display:none;" />
+                <button class="btn" id="btnChooseImg">Select Image File</button>
+                <button class="btn" id="btnSampleImg">Load Test Pattern</button>
+              </div>
+              <div>
+                <label class="field-label" for="imgResSelect">Quantized Matrix Resolution</label>
+                <select class="select-ctrl" id="imgResSelect" style="width:100%;">
+                  <option value="16" selected>16 x 16 px (Fast Demo // 256 nibbles)</option>
+                  <option value="32">32 x 32 px (4-bit Grayscale // 1024 nibbles)</option>
+                  <option value="48">48 x 48 px (4-bit Grayscale // 2304 nibbles)</option>
+                </select>
+              </div>
+              <table class="spec-table">
+                <tr><td>Depth</td><td>4-BIT (16 LEVELS)</td></tr>
+                <tr><td>Payload Size</td><td id="txImgBytes">0 BYTES</td></tr>
+                <tr><td>Est. Laser Time</td><td id="txImgEta">0.0 SEC</td></tr>
+              </table>
+              <button class="btn btn-primary" id="btnSendImg" disabled>Transmit Image Frame</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TX PROGRESS -->
+        <div class="progress-block">
+          <div class="progress-meta">
+            <span id="txProgLabel">TX OPTICAL BUFFER: IDLE</span>
+            <span id="txProgPct">0%</span>
+          </div>
+          <div class="mm-track">
+            <div class="mm-fill" id="txProgFill"></div>
+            <div class="mm-ticks"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TX HEX/BINARY STREAM INSPECTOR -->
+      <div class="inspector-box" id="txInspectorWrap">
+        <div class="pane-header">
+          <span>Packet Stream Inspector (HEX / BIN)</span>
+          <div class="action-row">
+            <button class="btn" id="btnLogMode" style="padding:3px 8px;">View: HEX</button>
+            <button class="btn" id="btnClearLog" style="padding:3px 8px;">Clear</button>
+          </div>
+        </div>
+        <div class="inspector-log" id="inspectorLog"></div>
+      </div>
+    </section>
+
+    <!-- RECEIVER PANE -->
+    <section class="pane hidden" id="rxPane">
+      <div class="pane-header">
+        <span>RX // Optical Demodulator</span>
+        <span id="rxStateTag" style="color:var(--text-muted);">LISTENING</span>
+      </div>
+
+      <div class="pane-body">
+        <!-- RX TEXT -->
+        <div class="panel-section active" data-rx-panel="text">
+          <div>
+            <label class="field-label">Decoded Text Output</label>
+            <div class="rx-text-box" id="rxTextOutput">Awaiting &lt;TXT&gt; optical frame...</div>
+          </div>
+          <div class="action-row">
+            <button class="btn" id="btnCopyRxText">Copy Received Text</button>
+            <button class="btn" id="btnClearRxText">Clear Output</button>
+          </div>
+        </div>
+
+        <!-- RX AUDIO -->
+        <div class="panel-section" data-rx-panel="audio">
+          <div class="scope-frame">
+            <span class="scope-tag">RX DECODED WAVEFORM // 1600 HZ 4-BIT PCM</span>
+            <canvas id="rxAudioCanvas" width="640" height="140"></canvas>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" id="btnPlayRxAudio" disabled>Play Received Audio</button>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;cursor:pointer;">
+              <input type="checkbox" id="chkAutoPlay" checked /> AUTO-PLAY ON DECODE
+            </label>
+          </div>
+          <div class="telem-label" id="rxAudioMeta">AWAITING &lt;AUD&gt; OPTICAL FRAME...</div>
+        </div>
+
+        <!-- RX IMAGE -->
+        <div class="panel-section" data-rx-panel="image">
+          <div class="img-stage-wrap">
+            <div class="viewport-box">
+              <span class="xhair tl">+</span><span class="xhair tr">+</span>
+              <span class="xhair bl">+</span><span class="xhair br">+</span>
+              <canvas id="rxImgCanvas" width="32" height="32"></canvas>
+            </div>
+            <div class="img-specs">
+              <table class="spec-table">
+                <tr><td>Matrix</td><td id="rxImgRes">--</td></tr>
+                <tr><td>Pixels Decoded</td><td id="rxImgCount">0 / 0</td></tr>
+                <tr><td>Checksum</td><td id="rxImgChk">--</td></tr>
+                <tr><td>Status</td><td id="rxImgStat">WAITING</td></tr>
+              </table>
+              <button class="btn" id="btnClearRxImg">Reset Receiver Viewport</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RX PROGRESS -->
+        <div class="progress-block">
+          <div class="progress-meta">
+            <span id="rxProgLabel">RX OPTICAL BUFFER: IDLE</span>
+            <span id="rxProgPct">0%</span>
+          </div>
+          <div class="mm-track">
+            <div class="mm-fill" id="rxProgFill"></div>
+            <div class="mm-ticks"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RX SECONDARY LOG (visible when only RX mode is selected) -->
+      <div class="inspector-box" id="rxInspectorMount"></div>
+    </section>
+
+  </main>
+
+  <footer class="footer-bar">
+    <span>OFFLINE STANDALONE INSTRUMENT // NO WI-FI / NO BLUETOOTH / NO EXTERNAL ASSETS</span>
+    <span>USB: 9600 BAUD &rarr; ARDUINO UNO (TX D7/D8, RX A0/D8) &rarr; 650NM LASER &rarr; LM393 AO SENSOR</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  /* ---------------- STATE ---------------- */
+  const state = {
+    mode: "TX",          // "TX" or "RX"
+    tab: "text",         // "text" | "audio" | "image"
+    simMode: false,
+    beamBlocked: false,
+    baudOptical: 100,
+    calDark: null,
+    calLight: null,
+    calMid: null,
+    logFormat: "HEX",    // "HEX" | "BIN"
+    port: null,
+    reader: null,
+    writer: null,
+    txFrames: 0,
+    rxFrames: 0,
+    isTransmitting: false,
+    txAudioSamples: null, // Uint8Array of 0..15 values
+    rxAudioSamples: null,
+    txImageNibbles: null, // String of hex chars '0'..'F'
+    txImageDim: 32,
+    rxBuffer: "",
+    rxActiveType: null,   // "TXT" | "AUD" | "IMG"
+    rxImgDim: 32,
+    rxImgDataStart: 0,
+    lastRxByteTime: 0,
+    watchdogTimer: null,
+    simHeartbeatTimer: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------------- INIT CARRIER METER ---------------- */
+  const meterEl = $("carrierMeter");
+  const meterSegs = [];
+  for (let i = 0; i < 20; i++) {
+    const d = document.createElement("div");
+    d.className = "meter-seg";
+    meterEl.appendChild(d);
+    meterSegs.push(d);
+  }
+
+  function setCarrierLevel(pct) {
+    const lit = Math.round((Math.max(0, Math.min(100, pct)) / 100) * 20);
+    meterSegs.forEach((seg, idx) => {
+      seg.className = "meter-seg";
+      if (idx < lit) {
+        if (pct < 30) seg.classList.add("on-laser");
+        else if (idx >= 16) seg.classList.add("on-laser");
+        else if (idx >= 12) seg.classList.add("on-warn");
+        else seg.classList.add("on-ok");
+      }
+    });
+    $("meterDbm").textContent = pct > 0 ? `${Math.round(pct)}% LOCK` : "0% NO CARRIER";
+  }
+
+  /* ---------------- LINK STATUS & BANNER ---------------- */
+  function setLinkStatus(status, detail) {
+    const badge = $("linkBadge");
+    const txt = $("linkBadgeText");
+    const banner = $("alertBanner");
+    badge.className = "link-badge";
+
+    if (status === "LOCKED") {
+      badge.classList.add("locked");
+      txt.textContent = "OPTICAL LINK: LOCKED";
+      banner.classList.remove("visible");
+      setCarrierLevel(85);
+    } else if (status === "CALIBRATING") {
+      badge.classList.add("calibrating");
+      txt.textContent = "CALIBRATING A0...";
+      $("alertBannerText").textContent = detail || "CALIBRATING DARK LEVEL — BLOCK LASER FOR 2 SECONDS, THEN UNCOVER";
+      $("alertBannerCode").textContent = "CAL_A0_AUTO";
+      banner.classList.add("visible");
+      setCarrierLevel(45);
+    } else if (status === "BLOCKED") {
+      badge.classList.add("blocked");
+      txt.textContent = "BEAM OBSTRUCTED / LOST";
+      $("alertBannerText").textContent = detail || "BEAM INTERRUPTED — SIGNAL LOST (OPTICAL PATH OBSTRUCTED)";
+      $("alertBannerCode").textContent = "ERR_NO_CARRIER";
+      banner.classList.add("visible");
+      setCarrierLevel(10);
+    } else {
+      txt.textContent = "BEAM IDLE / UNLINKED";
+      banner.classList.remove("visible");
+      setCarrierLevel(0);
+    }
+  }
+
+  /* ---------------- LOGGING ---------------- */
+  function appendLog(prefix, text, cls = "log-sys") {
+    const log = $("inspectorLog");
+    const ts = new Date().toTimeString().slice(0, 8);
+    const line = document.createElement("div");
+    line.className = cls;
+    line.textContent = `[${ts}] ${prefix} ${text}`;
+    log.appendChild(line);
+    if (log.childNodes.length > 250) log.removeChild(log.firstChild);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function formatBytes(str) {
+    const slice = str.slice(0, 48);
+    const arr = [];
+    for (let i = 0; i < slice.length; i++) {
+      const code = slice.charCodeAt(i) & 0xFF;
+      if (state.logFormat === "HEX") {
+        arr.push(code.toString(16).toUpperCase().padStart(2, "0"));
+      } else {
+        arr.push(code.toString(2).padStart(8, "0"));
+      }
+    }
+    return arr.join(" ") + (str.length > 48 ? " ..." : "");
+  }
+
+  /* ---------------- XOR8 CHECKSUM ---------------- */
+  function xorChecksum(str) {
+    let x = 0;
+    for (let i = 0; i < str.length; i++) {
+      x ^= (str.charCodeAt(i) & 0xFF);
+    }
+    return x.toString(16).toUpperCase().padStart(2, "0");
+  }
+
+  function buildFrame(type, payload) {
+    const chk = xorChecksum(payload);
+    return `<${type}>${payload}|CHK:${chk}<END>\n`;
+  }
+
+  /* ---------------- OSCILLOSCOPE DRAWING ---------------- */
+  function drawScope(canvasId, samples, progressRatio = 1) {
+    const canvas = $(canvasId);
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    const isLight = document.documentElement.getAttribute("data-theme") === "ceramic";
+
+    ctx.fillStyle = isLight ? "#EFECE6" : "#0D0D0F";
+    ctx.fillRect(0, 0, w, h);
+
+    // 10x4 Graticule
+    ctx.strokeStyle = isLight ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.09)";
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 10; i++) {
+      const x = Math.round((w / 10) * i) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let j = 1; j < 4; j++) {
+      const y = Math.round((h / 4) * j) + 0.5;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    // Center axis
+    ctx.strokeStyle = isLight ? "rgba(0,0,0,0.28)" : "rgba(255,255,255,0.22)";
+    ctx.beginPath(); ctx.moveTo(0, h / 2 + 0.5); ctx.lineTo(w, h / 2 + 0.5); ctx.stroke();
+
+    if (!samples || samples.length === 0) return;
+
+    const count = Math.floor(samples.length * progressRatio);
+    ctx.strokeStyle = isLight ? "#C81E2B" : "#E12D39";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i < count; i++) {
+      const x = (i / Math.max(1, samples.length - 1)) * w;
+      const norm = (samples[i] - 7.5) / 7.5; // -1..1
+      const y = (h / 2) - norm * (h * 0.42);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  /* ---------------- UI LAYOUT SYNC ---------------- */
+  function syncLayout() {
+    const ws = $("workspace");
+    const txPane = $("txPane");
+    const rxPane = $("rxPane");
+    const inspector = $("txInspectorWrap");
+    const rxMount = $("rxInspectorMount");
+
+    if (state.simMode) {
+      ws.classList.add("dual-sim");
+      txPane.classList.remove("hidden");
+      rxPane.classList.remove("hidden");
+      $("simControls").classList.add("visible");
+      txPane.appendChild(inspector);
+      rxMount.classList.add("hidden");
+    } else {
+      ws.classList.remove("dual-sim");
+      $("simControls").classList.remove("visible");
+      if (state.mode === "TX") {
+        txPane.classList.remove("hidden");
+        rxPane.classList.add("hidden");
+        txPane.appendChild(inspector);
+      } else {
+        txPane.classList.add("hidden");
+        rxPane.classList.remove("hidden");
+        rxMount.classList.remove("hidden");
+        rxMount.appendChild(inspector);
+      }
+    }
+    const showRecal = !state.simMode && state.mode === "RX" && !!state.port;
+    $("btnRecal").classList.toggle("hidden", !showRecal);
+  }
+
+  function syncTabs() {
+    document.querySelectorAll("[data-tx-panel]").forEach(el => {
+      el.classList.toggle("active", el.getAttribute("data-tx-panel") === state.tab);
+    });
+    document.querySelectorAll("[data-rx-panel]").forEach(el => {
+      el.classList.toggle("active", el.getAttribute("data-rx-panel") === state.tab);
+    });
+  }
+
+  /* ---------------- WEB SERIAL CONNECTION ---------------- */
+  async function toggleSerial() {
+    if (state.port) {
+      await disconnectSerial();
+      return;
+    }
+    if (!("serial" in navigator)) {
+      alert("Web Serial API is not available in this browser. Please open this file in Google Chrome or Microsoft Edge on a desktop laptop.");
+      return;
+    }
+    try {
+      const port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 9600 });
+      state.port = port;
+      state.writer = port.writable.getWriter();
+      $("btnConnect").textContent = "Disconnect USB";
+      $("telPort").textContent = "CONNECTED (9600N1)";
+      appendLog("SYS", "USB Serial port opened at 9600 baud (Arduino bridge).", "log-sys");
+      if (state.mode === "RX") {
+        setLinkStatus("CALIBRATING", "RX CONNECTED — KEEP BEAM BLOCKED FOR 2 SECONDS TO AUTO-CALIBRATE A0");
+      } else {
+        setLinkStatus("LOCKED");
+      }
+      syncLayout();
+      readSerialLoop();
+    } catch (err) {
+      appendLog("ERR", "Serial connect canceled/failed: " + err.message, "log-err");
+    }
+  }
+
+  async function disconnectSerial() {
+    try {
+      if (state.reader) { await state.reader.cancel(); state.reader.releaseLock(); state.reader = null; }
+      if (state.writer) { state.writer.releaseLock(); state.writer = null; }
+      if (state.port) { await state.port.close(); state.port = null; }
+    } catch (_) {}
+    $("btnConnect").textContent = "Connect Arduino (USB)";
+    $("telPort").textContent = "DISCONNECTED (9600N1)";
+    setLinkStatus("IDLE");
+    syncLayout();
+    appendLog("SYS", "USB Serial port closed.", "log-sys");
+  }
+
+  async function readSerialLoop() {
+    const decoder = new TextDecoderStream();
+    const closed = state.port.readable.pipeTo(decoder.writable);
+    state.reader = decoder.readable.getReader();
+    try {
+      while (true) {
+        const { value, done } = await state.reader.read();
+        if (done) break;
+        if (value) handleIncomingSerialText(value);
+      }
+    } catch (err) {
+      appendLog("ERR", "Serial read error: " + err.message, "log-err");
+    } finally {
+      await closed.catch(() => {});
+    }
+  }
+
+  /* ---------------- OPTICAL TRANSMISSION ENGINE ---------------- */
+  async function transmitRawFrame(type, payload) {
+    if (state.isTransmitting) return;
+    if (!state.simMode && !state.writer) {
+      alert("Connect your Arduino via USB first, or enable 'Simulate Local Test' to preview without hardware.");
+      return;
+    }
+
+    const frame = buildFrame(type, payload);
+    state.isTransmitting = true;
+    state.txFrames++;
+    $("telFrames").textContent = `${state.txFrames} / ${state.rxFrames}`;
+    $("txStateTag").textContent = `MODULATING <${type}>`;
+    $("txProgLabel").textContent = `TX <${type}> (${frame.length} BYTES)`;
+
+    appendLog("TX", `<${type}> ${frame.length}B | ${formatBytes(frame)}`, "log-tx");
+
+    // 11 bits per byte (1 start + 8 data + 2 stop). Pace strictly to avoid overflowing Arduino's 64B RX buffer.
+    const chunkSize = state.simMode ? 16 : (state.baudOptical <= 300 ? 1 : 8);
+    const delayMs = state.simMode
+      ? 14
+      : Math.max(8, Math.ceil((chunkSize * 11000 / state.baudOptical) * 1.08));
+    const encoder = new TextEncoder();
+
+    for (let i = 0; i < frame.length; i += chunkSize) {
+      const chunk = frame.slice(i, i + chunkSize);
+      const pct = Math.min(100, Math.round(((i + chunk.length) / frame.length) * 100));
+      $("txProgFill").style.width = pct + "%";
+      $("txProgPct").textContent = pct + "%";
+
+      if (state.simMode) {
+        if (!state.beamBlocked) {
+          handleIncomingSerialText(chunk);
+        }
+      } else if (state.writer) {
+        await state.writer.write(encoder.encode(chunk));
+      }
+
+      await new Promise(r => setTimeout(r, delayMs));
+    }
+
+    $("txStateTag").textContent = "STANDBY";
+    $("txProgLabel").textContent = `TX COMPLETE (${frame.length} BYTES)`;
+    state.isTransmitting = false;
+  }
+
+  /* ---------------- RECEIVER PARSER + WATCHDOG ---------------- */
+  function resetWatchdog() {
+    clearTimeout(state.watchdogTimer);
+    if (state.rxActiveType) {
+      state.watchdogTimer = setTimeout(() => {
+        if (state.rxActiveType) {
+          setLinkStatus("BLOCKED", "BEAM INTERRUPTED MID-FRAME — 2.5S STALL WATCHDOG TRIGGERED");
+          $("telIntegrity").textContent = "SIGNAL LOST (STALL)";
+          $("rxStateTag").textContent = "STALLED";
+          appendLog("ERR", `Watchdog timeout while decoding <${state.rxActiveType}>. Beam obstructed.`, "log-err");
+          state.rxActiveType = null;
+          state.rxBuffer = "";
+        }
+      }, 2500);
+    }
+  }
+
+  function handleIncomingSerialText(chunk) {
+    state.rxBuffer += chunk;
+    state.lastRxByteTime = Date.now();
+
+    // Check TX/RX system & calibration tags
+    state.rxBuffer = state.rxBuffer.replace(/<SYS:([^>]+)>\r?\n?/g, (_, info) => {
+      appendLog("SYS", `Arduino status: ${info}`, "log-sys");
+      return "";
+    });
+    state.rxBuffer = state.rxBuffer.replace(/<CAL:WAIT_DARK>\r?\n?/g, () => {
+      setLinkStatus("CALIBRATING", "STEP 1: KEEP LASER BLOCKED FOR 2 SECONDS (READING AMBIENT DARK A0)...");
+      appendLog("SYS", "RX Calibration Step 1: Measuring ambient dark A0 (2s)...", "log-sys");
+      return "";
+    });
+    state.rxBuffer = state.rxBuffer.replace(/<CAL:AIM:(\d+):(\d+)>\r?\n?/g, (_, d, cur) => {
+      state.calDark = parseInt(d, 10);
+      setLinkStatus("CALIBRATING", `STEP 2: AIM LASER AT BLACK BULB (DARK A0=${d} | LIVE A0=${cur} — DROP >= 40)`);
+      return "";
+    });
+    state.rxBuffer = state.rxBuffer.replace(/<CAL:LOCK:(\d+):(\d+):(\d+)>\r?\n?/g, (_, d, l, m) => {
+      state.calDark = parseInt(d, 10);
+      state.calLight = parseInt(l, 10);
+      state.calMid = parseInt(m, 10);
+      setLinkStatus("LOCKED");
+      appendLog("SYS", `RX A0 Calibrated! Dark=${d} | Laser=${l} | Mid=${m} — LINK ACTIVE`, "log-rx");
+      return "";
+    });
+    state.rxBuffer = state.rxBuffer.replace(/<LINK:OK(?::(\d+))?>\r?\n?/g, (_, val) => {
+      setLinkStatus("LOCKED");
+      if (val && state.calDark !== null && state.calLight !== null) {
+        const cur = parseInt(val, 10);
+        const span = Math.max(40, state.calDark - state.calLight);
+        const pct = Math.max(25, Math.min(98, Math.round(((state.calDark - cur) / span) * 85 + 10)));
+        setCarrierLevel(pct);
+      }
+      return "";
+    });
+    state.rxBuffer = state.rxBuffer.replace(/<LINK:LOST(?::(\d+))?>\r?\n?/g, (_, val) => {
+      const extra = val ? ` (LIVE A0=${val})` : "";
+      setLinkStatus("BLOCKED", `BEAM INTERRUPTED — SIGNAL LOST${extra}`);
+      return "";
+    });
+
+    // Detect start marker
+    if (!state.rxActiveType) {
+      const m = state.rxBuffer.match(/<(TXT|AUD|IMG)>/);
+      if (m) {
+        state.rxActiveType = m[1];
+        state.rxBuffer = state.rxBuffer.slice(m.index + m[0].length);
+        $("rxStateTag").textContent = `RECEIVING <${state.rxActiveType}>`;
+        $("rxProgLabel").textContent = `RX DECODING <${state.rxActiveType}>...`;
+        $("rxProgFill").style.width = "5%";
+        $("rxProgPct").textContent = "5%";
+        setLinkStatus("LOCKED");
+        if (state.rxActiveType === "IMG") {
+          state.rxImgDim = 0;
+          state.rxImgDataStart = 0;
+          $("rxImgStat").textContent = "SCANNING...";
+        }
+      } else if (state.rxBuffer.length > 512) {
+        state.rxBuffer = state.rxBuffer.slice(-64);
+      }
+    }
+
+    if (state.rxActiveType) {
+      resetWatchdog();
+
+      // Progressive live rendering for IMG
+      if (state.rxActiveType === "IMG") {
+        if (!state.rxImgDim && state.rxBuffer.includes(":")) {
+          const colon = state.rxBuffer.indexOf(":");
+          const dim = parseInt(state.rxBuffer.slice(0, colon), 10);
+          if (dim === 16 || dim === 32 || dim === 48) {
+            state.rxImgDim = dim;
+            state.rxImgDataStart = colon + 1;
+            const c = $("rxImgCanvas");
+            c.width = dim; c.height = dim;
+            $("rxImgRes").textContent = `${dim} x ${dim} px`;
+          }
+        }
+        if (state.rxImgDim) {
+          const totalPx = state.rxImgDim * state.rxImgDim;
+          const endSplit = state.rxBuffer.indexOf("|CHK:");
+          const rawHex = endSplit >= 0
+            ? state.rxBuffer.slice(state.rxImgDataStart, endSplit)
+            : state.rxBuffer.slice(state.rxImgDataStart);
+          renderRxImageProgress(state.rxImgDim, rawHex, endSplit >= 0);
+          const pct = Math.min(99, Math.round((rawHex.length / totalPx) * 100));
+          $("rxProgFill").style.width = pct + "%";
+          $("rxProgPct").textContent = pct + "%";
+          $("rxImgCount").textContent = `${Math.min(rawHex.length, totalPx)} / ${totalPx}`;
+        }
+      } else if (state.rxActiveType === "AUD") {
+        const endSplit = state.rxBuffer.indexOf("|CHK:");
+        const rawHex = endSplit >= 0 ? state.rxBuffer.slice(0, endSplit) : state.rxBuffer;
+        const pct = Math.min(99, Math.round((rawHex.length / 4800) * 100));
+        $("rxProgFill").style.width = pct + "%";
+        $("rxProgPct").textContent = pct + "%";
+      }
+
+      // Check end marker
+      const endIdx = state.rxBuffer.indexOf("<END>");
+      if (endIdx !== -1) {
+        clearTimeout(state.watchdogTimer);
+        const body = state.rxBuffer.slice(0, endIdx);
+        state.rxBuffer = state.rxBuffer.slice(endIdx + 5);
+        const type = state.rxActiveType;
+        state.rxActiveType = null;
+        finalizeRxFrame(type, body);
+      }
+    }
+  }
+
+  function finalizeRxFrame(type, body) {
+    const chkIdx = body.lastIndexOf("|CHK:");
+    let payload = body;
+    let valid = false;
+    let recvChk = "--";
+    let calcChk = "--";
+
+    if (chkIdx !== -1) {
+      payload = body.slice(0, chkIdx);
+      recvChk = body.slice(chkIdx + 5).trim().toUpperCase();
+      calcChk = xorChecksum(payload);
+      valid = (recvChk === calcChk);
+    }
+
+    state.rxFrames++;
+    $("telFrames").textContent = `${state.txFrames} / ${state.rxFrames}`;
+    $("rxProgFill").style.width = "100%";
+    $("rxProgPct").textContent = "100%";
+
+    if (valid) {
+      $("telIntegrity").textContent = `100% VERIFIED (XOR ${calcChk})`;
+      $("rxStateTag").textContent = "FRAME OK";
+      $("rxProgLabel").textContent = `RX <${type}> VERIFIED`;
+      appendLog("RX", `<${type}> OK | CHK:${calcChk} | ${formatBytes(payload)}`, "log-rx");
+    } else {
+      $("telIntegrity").textContent = `CORRUPT (${recvChk} != ${calcChk})`;
+      $("rxStateTag").textContent = "CHK ERROR";
+      $("rxProgLabel").textContent = `RX <${type}> CHECKSUM MISMATCH`;
+      setLinkStatus("BLOCKED", `PACKET CORRUPTED — CHECKSUM MISMATCH (GOT ${recvChk}, EXPECTED ${calcChk})`);
+      appendLog("ERR", `<${type}> CHECKSUM FAIL (GOT ${recvChk}, EXP ${calcChk})`, "log-err");
+    }
+
+    if (type === "TXT") {
+      $("rxTextOutput").textContent = payload;
+    } else if (type === "AUD") {
+      const samples = new Uint8Array(payload.length);
+      for (let i = 0; i < payload.length; i++) {
+        const v = parseInt(payload[i], 16);
+        samples[i] = isNaN(v) ? 8 : v;
+      }
+      state.rxAudioSamples = samples;
+      drawScope("rxAudioCanvas", samples, 1);
+      $("btnPlayRxAudio").disabled = false;
+      $("rxAudioMeta").textContent = `DECODED ${samples.length} SAMPLES (1600 HZ 4-BIT PCM) // ${valid ? "INTEGRITY 100%" : "PARTIAL/NOISY"}`;
+      if ($("chkAutoPlay").checked) play4BitAudio(samples);
+    } else if (type === "IMG") {
+      const colon = payload.indexOf(":");
+      const dim = parseInt(payload.slice(0, colon), 10) || 32;
+      const hex = payload.slice(colon + 1);
+      renderRxImageProgress(dim, hex, true);
+      $("rxImgChk").textContent = valid ? `PASS (${calcChk})` : `FAIL`;
+      $("rxImgStat").textContent = valid ? "COMPLETE" : "CORRUPT";
+    }
+  }
+
+  /* ---------------- AUDIO RECORD / CHIRP / PLAYBACK ---------------- */
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  function play4BitAudio(samples) {
+    if (!samples || !samples.length) return;
+    const ctx = getAudioCtx();
+    const sr = 1600;
+    const buf = ctx.createBuffer(1, samples.length, sr);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      ch[i] = ((samples[i] - 7.5) / 7.5) * 0.85;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.start();
+  }
+
+  function generateTestChirp() {
+    const count = 800; // 0.5s at 1600 Hz (fast optical demo)
+    const samples = new Uint8Array(count);
+    for (let i = 0; i < count; i++) {
+      const t = i / 1600;
+      const freq = 260 + (t / 0.5) * 520;
+      const env = Math.sin(Math.PI * (i / count));
+      const v = Math.sin(2 * Math.PI * freq * t) * env;
+      samples[i] = Math.max(0, Math.min(15, Math.round((v + 1) * 7.5)));
+    }
+    state.txAudioSamples = samples;
+    drawScope("txAudioCanvas", samples, 1);
+    $("btnPlayTxAudio").disabled = false;
+    $("btnSendAudio").disabled = false;
+    $("txAudioMeta").textContent = `TEST CHIRP READY: ${count} SAMPLES (0.5S @ 1600 HZ // 4-BIT PCM)`;
+  }
+
+  async function recordVoiceNote() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert("Microphone access requires Chrome/Edge over localhost or file permission. You can use 'Generate Test Chirp' anytime to demo laser audio without a mic.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const ctx = getAudioCtx();
+      const source = ctx.createMediaStreamSource(stream);
+      const proc = ctx.createScriptProcessor(2048, 1, 1);
+      const rawChunks = [];
+      let totalLen = 0;
+      const targetSr = 1600;
+      const durationSec = 2.5;
+      const maxInSamples = Math.floor(ctx.sampleRate * durationSec);
+
+      $("btnRecordAudio").disabled = true;
+      $("btnRecordAudio").textContent = "Recording (2.5s)...";
+
+      proc.onaudioprocess = (e) => {
+        const input = e.inputBuffer.getChannelData(0);
+        rawChunks.push(new Float32Array(input));
+        totalLen += input.length;
+        if (totalLen >= maxInSamples) {
+          proc.disconnect();
+          source.disconnect();
+          stream.getTracks().forEach(t => t.stop());
+          finishRecording(rawChunks, totalLen, ctx.sampleRate, targetSr);
+        }
+      };
+
+      source.connect(proc);
+      proc.connect(ctx.destination);
+    } catch (err) {
+      alert("Mic blocked or unavailable (" + err.message + "). Click 'Generate Test Chirp' to test audio over the laser!");
+      $("btnRecordAudio").disabled = false;
+      $("btnRecordAudio").textContent = "Record 3s Voice Note";
+    }
+  }
+
+  function finishRecording(chunks, totalLen, inSr, outSr) {
+    const merged = new Float32Array(totalLen);
+    let offset = 0;
+    for (const c of chunks) { merged.set(c, offset); offset += c.length; }
+
+    // Normalize peak
+    let peak = 0.01;
+    for (let i = 0; i < merged.length; i++) {
+      const a = Math.abs(merged[i]);
+      if (a > peak) peak = a;
+    }
+
+    const step = inSr / outSr;
+    const outLen = Math.min(4000, Math.floor(merged.length / step));
+    const samples = new Uint8Array(outLen);
+    for (let i = 0; i < outLen; i++) {
+      const s = merged[Math.floor(i * step)] / peak;
+      samples[i] = Math.max(0, Math.min(15, Math.round((s + 1) * 7.5)));
+    }
+
+    state.txAudioSamples = samples;
+    drawScope("txAudioCanvas", samples, 1);
+    $("btnRecordAudio").disabled = false;
+    $("btnRecordAudio").textContent = "Record 3s Voice Note";
+    $("btnPlayTxAudio").disabled = false;
+    $("btnSendAudio").disabled = false;
+    $("txAudioMeta").textContent = `VOICE CAPTURED: ${outLen} SAMPLES (${(outLen / outSr).toFixed(1)}S @ 1600 HZ 4-BIT PCM)`;
+  }
+
+  /* ---------------- IMAGE QUANTIZATION & LIVE SCANLINE ---------------- */
+  function loadImageBitmapToTx(sourceCanvasOrImg) {
+    const dim = parseInt($("imgResSelect").value, 10);
+    state.txImageDim = dim;
+    const canvas = $("txImgCanvas");
+    canvas.width = dim;
+    canvas.height = dim;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(sourceCanvasOrImg, 0, 0, dim, dim);
+
+    const imgData = ctx.getImageData(0, 0, dim, dim);
+    const d = imgData.data;
+    let hex = "";
+    for (let i = 0; i < d.length; i += 4) {
+      const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const q = Math.max(0, Math.min(15, Math.round((gray / 255) * 15)));
+      const level = q * 17;
+      d[i] = d[i + 1] = d[i + 2] = level;
+      d[i + 3] = 255;
+      hex += q.toString(16).toUpperCase();
+    }
+    ctx.putImageData(imgData, 0, 0);
+    state.txImageNibbles = hex;
+    $("txImgBytes").textContent = `${hex.length} BYTES`;
+    const est = (hex.length / (state.baudOptical / 11)).toFixed(1);
+    $("txImgEta").textContent = `${est} SEC`;
+    $("btnSendImg").disabled = false;
+  }
+
+  function generateSamplePattern() {
+    const dim = parseInt($("imgResSelect").value, 10);
+    const off = document.createElement("canvas");
+    off.width = dim; off.height = dim;
+    const ctx = off.getContext("2d");
+    ctx.fillStyle = "#111"; ctx.fillRect(0, 0, dim, dim);
+    ctx.strokeStyle = "#FFF"; ctx.lineWidth = Math.max(1, dim / 16);
+    ctx.strokeRect(dim * 0.15, dim * 0.15, dim * 0.7, dim * 0.7);
+    ctx.beginPath();
+    ctx.arc(dim / 2, dim / 2, dim * 0.24, 0, Math.PI * 2);
+    ctx.fillStyle = "#BBB"; ctx.fill();
+    ctx.fillStyle = "#222";
+    ctx.fillRect(dim * 0.42, dim * 0.42, dim * 0.16, dim * 0.16);
+    loadImageBitmapToTx(off);
+  }
+
+  function renderRxImageProgress(dim, hexStr, isComplete) {
+    const canvas = $("rxImgCanvas");
+    if (canvas.width !== dim) { canvas.width = dim; canvas.height = dim; }
+    const ctx = canvas.getContext("2d");
+    const imgData = ctx.createImageData(dim, dim);
+    const d = imgData.data;
+    const total = dim * dim;
+    const len = Math.min(hexStr.length, total);
+
+    for (let i = 0; i < total; i++) {
+      const idx = i * 4;
+      if (i < len) {
+        const v = parseInt(hexStr[i], 16);
+        const g = (isNaN(v) ? 0 : v) * 17;
+        d[idx] = d[idx + 1] = d[idx + 2] = g;
+        d[idx + 3] = 255;
+      } else {
+        d[idx] = 12; d[idx + 1] = 12; d[idx + 2] = 14; d[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    // 1px 650nm red scanline cursor while receiving
+    if (!isComplete && len > 0 && len < total) {
+      const row = Math.floor(len / dim);
+      ctx.fillStyle = "#E12D39";
+      ctx.fillRect(0, row, dim, 1);
+    }
+  }
+
+  /* ---------------- EVENT BINDINGS ---------------- */
+  $("modeSwitcher").addEventListener("click", (e) => {
+    const btn = e.target.closest(".seg-btn");
+    if (!btn) return;
+    document.querySelectorAll("#modeSwitcher .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.mode = btn.getAttribute("data-mode");
+    syncLayout();
+  });
+
+  $("mediaTabs").addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab-btn");
+    if (!btn) return;
+    document.querySelectorAll("#mediaTabs .tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.tab = btn.getAttribute("data-tab");
+    syncTabs();
+  });
+
+  $("baudSelect").addEventListener("change", (e) => {
+    state.baudOptical = parseInt(e.target.value, 10);
+    if (state.txImageNibbles) {
+      const est = (state.txImageNibbles.length / (state.baudOptical / 11)).toFixed(1);
+      $("txImgEta").textContent = `${est} SEC`;
+    }
+    appendLog("SYS", `Optical channel baud target set to ${state.baudOptical} bps.`, "log-sys");
+  });
+
+  $("btnConnect").addEventListener("click", toggleSerial);
+  $("btnRecal").addEventListener("click", async () => {
+    if (!state.writer) return;
+    try {
+      await state.writer.write(new TextEncoder().encode("R"));
+      appendLog("SYS", "Sent Re-Calibrate ('R') command to RX Arduino.", "log-sys");
+    } catch (err) {
+      appendLog("ERR", "Failed to send re-calibrate command: " + err.message, "log-err");
+    }
+  });
+
+  $("btnSim").addEventListener("click", () => {
+    state.simMode = !state.simMode;
+    $("btnSim").classList.toggle("btn-active-sim", state.simMode);
+    $("btnSim").textContent = state.simMode ? "Exit Local Sim" : "Simulate Local Test";
+    if (state.simMode) {
+      state.beamBlocked = false;
+      $("btnBlockBeam").classList.remove("btn-block-active");
+      $("btnBlockBeam").textContent = "Block Laser Beam";
+      setLinkStatus("LOCKED");
+      appendLog("SYS", "Local optical channel simulator enabled (TX -> Virtual Air Gap -> RX).", "log-sys");
+    } else {
+      setLinkStatus(state.port ? "LOCKED" : "IDLE");
+    }
+    syncLayout();
+  });
+
+  $("btnBlockBeam").addEventListener("click", () => {
+    state.beamBlocked = !state.beamBlocked;
+    $("btnBlockBeam").classList.toggle("btn-block-active", state.beamBlocked);
+    $("btnBlockBeam").textContent = state.beamBlocked ? "Unblock Laser Beam" : "Block Laser Beam";
+    if (state.beamBlocked) {
+      setLinkStatus("BLOCKED", "SIMULATED HAND OBSTRUCTION — LASER PATH BLOCKED");
+      appendLog("ERR", "Simulated obstruction placed in optical path.", "log-err");
+    } else {
+      setLinkStatus("LOCKED");
+      appendLog("SYS", "Optical path cleared. Carrier lock restored.", "log-sys");
+    }
+  });
+
+  $("btnTheme").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const next = cur === "graphite" ? "ceramic" : "graphite";
+    document.documentElement.setAttribute("data-theme", next);
+    $("btnTheme").textContent = next === "graphite" ? "Theme: Graphite" : "Theme: Ceramic";
+    drawScope("txAudioCanvas", state.txAudioSamples, 1);
+    drawScope("rxAudioCanvas", state.rxAudioSamples, 1);
+  });
+
+  $("btnLogMode").addEventListener("click", () => {
+    state.logFormat = state.logFormat === "HEX" ? "BIN" : "HEX";
+    $("btnLogMode").textContent = `View: ${state.logFormat}`;
+  });
+
+  $("btnClearLog").addEventListener("click", () => { $("inspectorLog").innerHTML = ""; });
+
+  // Text buttons
+  $("btnQuickMsg").addEventListener("click", () => {
+    $("txTextInput").value = "HACK-Z 2026 // OPTILINK FSO-650 LASER TRANSMISSION VERIFIED — ZERO WI-FI.";
+  });
+  $("btnClearTxText").addEventListener("click", () => { $("txTextInput").value = ""; });
+  $("btnSendText").addEventListener("click", () => {
+    const txt = $("txTextInput").value.trim();
+    if (!txt) return;
+    transmitRawFrame("TXT", txt);
+  });
+  $("btnCopyRxText").addEventListener("click", () => {
+    navigator.clipboard && navigator.clipboard.writeText($("rxTextOutput").textContent);
+  });
+  $("btnClearRxText").addEventListener("click", () => {
+    $("rxTextOutput").textContent = "Awaiting <TXT> optical frame...";
+  });
+
+  // Audio buttons
+  $("btnRecordAudio").addEventListener("click", recordVoiceNote);
+  $("btnTestChirp").addEventListener("click", generateTestChirp);
+  $("btnPlayTxAudio").addEventListener("click", () => play4BitAudio(state.txAudioSamples));
+  $("btnPlayRxAudio").addEventListener("click", () => play4BitAudio(state.rxAudioSamples));
+  $("btnSendAudio").addEventListener("click", () => {
+    if (!state.txAudioSamples) return;
+    let hex = "";
+    for (let i = 0; i < state.txAudioSamples.length; i++) {
+      hex += state.txAudioSamples[i].toString(16).toUpperCase();
+    }
+    transmitRawFrame("AUD", hex);
+  });
+
+  // Image buttons
+  $("btnChooseImg").addEventListener("click", () => $("imgFileInput").click());
+  $("imgFileInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => loadImageBitmapToTx(img);
+    img.src = URL.createObjectURL(file);
+  });
+  $("btnSampleImg").addEventListener("click", generateSamplePattern);
+  $("imgResSelect").addEventListener("change", () => {
+    if (state.txImageNibbles) generateSamplePattern();
+  });
+  $("btnSendImg").addEventListener("click", () => {
+    if (!state.txImageNibbles) return;
+    transmitRawFrame("IMG", `${state.txImageDim}:${state.txImageNibbles}`);
+  });
+  $("btnClearRxImg").addEventListener("click", () => {
+    const c = $("rxImgCanvas");
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#09090A";
+    ctx.fillRect(0, 0, c.width, c.height);
+    $("rxImgCount").textContent = "0 / 0";
+    $("rxImgChk").textContent = "--";
+    $("rxImgStat").textContent = "WAITING";
+  });
+
+  /* ---------------- BOOT ---------------- */
+  drawScope("txAudioCanvas", null, 0);
+  drawScope("rxAudioCanvas", null, 0);
+  generateSamplePattern();
+  setLinkStatus("IDLE");
+  syncLayout();
+  appendLog("SYS", "OptiLink FSO-650 initialized offline. Connect Arduino (USB) or click 'Simulate Local Test'.", "log-sys");
+})();
+</script>
+</body>
+</html>
